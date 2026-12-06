@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>နက္ခတ်နှင့် ရာသီ ဂြိုဟ်သွားပြက္ခဒိန် (Nakkhatta & Rasi Ephemeris)</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f8fbff;
+      --surface-alt: #eff6ff;
+      --ink: #1e3a8a;
+      --ink-strong: #172554;
+      --accent: #2563eb;
+      --accent-soft: #dbeafe;
+      --glow: rgba(37, 99, 235, 0.24);
+      --border: #bfdbfe;
+      --muted: #3b82f6;
+      --ok: #1d4ed8;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 16px;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Pyidaungsu", "Noto Sans Myanmar", system-ui, -apple-system, sans-serif;
+      line-height: 1.55;
+    }
+
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+    }
+
+    header.top-bar {
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      border-radius: 14px;
+      padding: 16px 20px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    h1, h2, h3 {
+      margin: 0 0 8px 0;
+      color: var(--ink-strong);
+    }
+
+    h1 {
+      font-size: 1.35rem;
+    }
+
+    h2 {
+      font-size: 1.1rem;
+    }
+
+    h3 {
+      font-size: 0.98rem;
+    }
+
+    .subtitle {
+      color: var(--ink);
+      font-size: 0.9rem;
+      margin: 0;
+    }
+
+    .controls-panel {
+      border: 1.5px solid var(--border);
+      background: var(--bg);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 16px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+      align-items: end;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    label {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    input, select, button, textarea {
+      font-family: inherit;
+      font-size: 0.9rem;
+      color: var(--ink-strong);
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 10px;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: 2px solid var(--accent);
+      border-color: var(--accent);
+    }
+
+    button {
+      cursor: pointer;
+      background: var(--surface-alt);
+      color: var(--ink-strong);
+      font-weight: 700;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    button:hover {
+      background: var(--accent-soft);
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    button.primary:hover {
+      background: var(--ink);
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .card {
+      border: 1.5px solid var(--border);
+      background: var(--bg);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+      background: var(--bg);
+    }
+
+    th, td {
+      border-bottom: 1px solid var(--border);
+      padding: 9px 10px;
+      text-align: left;
+      vertical-align: top;
+      color: var(--ink);
+    }
+
+    th {
+      background: var(--surface-alt);
+      color: var(--ink-strong);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    tr.planet-row {
+      cursor: pointer;
+    }
+
+    tr.planet-row:hover {
+      background: var(--surface);
+    }
+
+    tr.planet-row.selected {
+      background: var(--accent-soft);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      border: 1px solid var(--accent);
+      background: var(--surface-alt);
+      color: var(--ink-strong);
+      margin-right: 4px;
+      margin-top: 2px;
+    }
+
+    .badge.retro {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .badge.combust {
+      background: #eff6ff;
+      color: var(--ink-strong);
+      border-style: dashed;
+    }
+
+    .slot-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+      gap: 8px;
+    }
+
+    .slot-box {
+      border: 1.5px solid var(--border);
+      background: var(--bg);
+      border-radius: 10px;
+      padding: 8px;
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--ink);
+      transition: all 0.2s ease;
+    }
+
+    .slot-box.lit {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--ink-strong);
+      box-shadow: 0 0 14px var(--glow);
+      font-weight: 700;
+    }
+
+    .slot-sub {
+      font-size: 0.72rem;
+      opacity: 0.9;
+      margin-top: 2px;
+    }
+
+    .timeline-box {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .timeline-box input[type="range"] {
+      flex: 1 1 240px;
+      padding: 0;
+      accent-color: var(--accent);
+    }
+
+    .yatra-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 12px;
+    }
+
+    .yatra-item {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 0.88rem;
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.82rem;
+    }
+
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        padding: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container" id="captureArea">
+    <header class="top-bar">
+      <div>
+        <h1>နက္ခတ်နှင့် ရာသီ ဂြိုဟ်သွားပြက္ခဒိန်</h1>
+        <p class="subtitle">တနင်္ဂနွေဂြိုဟ် မှ ကိတ်ဂြိုဟ်အထိ • World Clock • ရောက်ဆဲရာသီ/နက္ခတ် မီးလင်းပြသမှု • နှစ်အကန့်အသတ်မရှိ • ဝတြ/အတ္တ ယတြာ</p>
+      </div>
+      <div class="btn-row no-print">
+        <button type="button" class="primary" id="liveNowBtn">ယခုအချိန် (Live)</button>
+        <button type="button" id="exportPngBtn">PNG ပုံထုတ်မည်</button>
+        <button type="button" id="printBtn">Print / PDF</button>
+      </div>
+    </header>
+
+    <section class="controls-panel no-print" aria-label="Time and World Clock Controls">
+      <div class="field">
+        <label for="yearInput">နှစ် (အကန့်အသတ်မရှိ - ဥပမာ 1988, 2026, 2030)</label>
+        <input type="number" id="yearInput" value="2026" step="1" />
+      </div>
+      <div class="field">
+        <label for="dateInput">ရက်စွဲ (YYYY-MM-DD)</label>
+        <input type="date" id="dateInput" />
+      </div>
+      <div class="field">
+        <label for="timeInput">အချိန် (HH:MM:SS)</label>
+        <input type="time" id="timeInput" step="1" />
+      </div>
+      <div class="field">
+        <label for="tzSelect">World Clock ဒေသ</label>
+        <select id="tzSelect">
+          <option value="6.5" selected>ရန်ကုန် / မြန်မာ (UTC+06:30)</option>
+          <option value="7">ဘန်ကောက် (UTC+07:00)</option>
+          <option value="8">စင်ကာပူ (UTC+08:00)</option>
+          <option value="9">တိုကျို (UTC+09:00)</option>
+          <option value="5.5">အိန္ဒိယ / နယူးဒေလီ (UTC+05:30)</option>
+          <option value="4">ဒူဘိုင်း (UTC+04:00)</option>
+          <option value="0">လန်ဒန် / UTC (UTC+00:00)</option>
+          <option value="-5">နယူးယောက် (UTC-05:00)</option>
+          <option value="-8">လော့စ်အိန်ဂျလိစ် (UTC-08:00)</option>
+          <option value="10">ဆစ်ဒနီ (UTC+10:00)</option>
+          <option value="custom">စိတ်ကြိုက် UTC Offset</option>
+        </select>
+      </div>
+      <div class="field" id="customTzField" style="display:none;">
+        <label for="customTzInput">စိတ်ကြိုက် Offset (နာရီ - ဥပမာ +6.5, -4)</label>
+        <input type="number" id="customTzInput" value="6.5" step="0.5" min="-14" max="14" />
+      </div>
+      <div class="field">
+        <label for="planetFocusSelect">မီးလင်းပြမည့် ဂြိုဟ်ရွေးရန်</label>
+        <select id="planetFocusSelect"></select>
+      </div>
+    </section>
+
+    <section class="card no-print">
+      <h2>Timeline Slider (တစ်ရက်အတွင်း အချိန်ရွှေ့ကြည့်စက်)</h2>
+      <div class="timeline-box">
+        <button type="button" id="playToggleBtn">▶ Play</button>
+        <select id="speedSelect" aria-label="Playback Speed">
+          <option value="1">1x</option>
+          <option value="10" selected>10x</option>
+          <option value="60">60x</option>
+        </select>
+        <input type="range" id="dayMinutesSlider" min="0" max="1439" value="600" />
+        <span class="mono" id="sliderTimeReadout">10:00:00</span>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>ဂြိုဟ် ၉ လုံး နက္ခတ်နှင့် ရာသီ ဝင်ချိန် / ထွက်ချိန် အတိအကျ</h2>
+      <p class="subtitle" id="worldClockSummary"></p>
+      <div class="table-wrap" style="margin-top:10px;">
+        <table>
+          <thead>
+            <tr>
+              <th>ဂြိုဟ်</th>
+              <th>အခြေအနေ</th>
+              <th>ရောက်ဆဲ ရာသီ</th>
+              <th>ရာသီ ဝင်ချိန် / ထွက်ချိန်</th>
+              <th>ရောက်ဆဲ နက္ခတ် (ပါဒ်)</th>
+              <th>နက္ခတ် ဝင်ချိန် / ထွက်ချိန်</th>
+            </tr>
+          </thead>
+          <tbody id="planetsTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="grid-2">
+      <section class="card">
+        <h2 id="rasiLitTitle">၁၂ ရာသီ — ရောက်ဆဲအပိုင်း မီးလင်းပြသမှု</h2>
+        <div class="slot-grid" id="rasiGrid"></div>
+      </section>
+      <section class="card">
+        <h2 id="nakLitTitle">၂၇ နက္ခတ် — ရောက်ဆဲအပိုင်း မီးလင်းပြသမှု</h2>
+        <div class="slot-grid" id="nakshatraGrid"></div>
+      </section>
+    </div>
+
+    <section class="card">
+      <h2>ဂြိုဟ်ဝတြ (Retrograde) နှင့် ဂြိုဟ်အတ္တ (Combust) ယတြာများ</h2>
+      <div class="btn-row no-print" style="margin-bottom:12px;">
+        <button type="button" data-yatra-filter="all" class="primary yatra-filter-btn">အားလုံး (၉ ဂြိုဟ်)</button>
+        <button type="button" data-yatra-filter="retro" class="yatra-filter-btn">ဝတြ (Retrograde) ယတြာ</button>
+        <button type="button" data-yatra-filter="combust" class="yatra-filter-btn">အတ္တ (Combust) ယတြာ</button>
+        <button type="button" data-yatra-filter="active" class="yatra-filter-btn">ယခုရွေးချယ်ထားချိန် ကျနေသော ဂြိုဟ်များ</button>
+      </div>
+      <div id="activeConditionBanner" class="yatra-item" style="margin-bottom:12px;"></div>
+      <div class="yatra-list" id="yatraCards"></div>
+      <div class="field no-print" style="margin-top:14px;">
+        <label for="personalYatraNote">ကိုယ်ပိုင်ယတြာ မှတ်စု (အလိုအလျောက် သိမ်းဆည်းပါမည်)</label>
+        <textarea id="personalYatraNote" rows="2" placeholder="ယနေ့ လုပ်ဆောင်မည့် ယတြာ သို့မဟုတ် သတိပြုရန် မှတ်စုရေးပါ..."></textarea>
+      </div>
+    </section>
+
+    <section class="card no-print">
+      <h2>ဝင်ချိန် / ထွက်ချိန် နှင့် ဝတြ / အတ္တ ရှာဖွေရေးဇယား (Search & Jump)</h2>
+      <div class="controls-panel" style="padding:12px; margin-bottom:12px;">
+        <div class="field">
+          <label for="searchPlanetSelect">ဂြိုဟ်ရွေးပါ</label>
+          <select id="searchPlanetSelect"></select>
+        </div>
+        <div class="field">
+          <label for="searchEventType">ရှာဖွေလိုသော အမျိုးအစား</label>
+          <select id="searchEventType">
+            <option value="all">ရာသီ နှင့် နက္ခတ် ပြောင်းချိန်များ</option>
+            <option value="rasi">ရာသီ ဝင်ချိန်/ထွက်ချိန်များ</option>
+            <option value="nak">နက္ခတ် ဝင်ချိန်/ထွက်ချိန်များ</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>&nbsp;</label>
+          <button type="button" class="primary" id="runSearchBtn">ရှာဖွေမည်</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ဂြိုဟ်</th>
+              <th>အမျိုးအစား</th>
+              <th>အမည်</th>
+              <th>ဝင်ချိန်</th>
+              <th>ထွက်ချိန်</th>
+              <th>လုပ်ဆောင်ချက်</th>
+            </tr>
+          </thead>
+          <tbody id="searchResultsBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const PLANETS = [
+      { id: "sun", name: "တနင်္ဂနွေ", en: "Sun", combustOrb: 0 },
+      { id: "moon", name: "တနင်္လာ", en: "Moon", combustOrb: 12 },
+      { id: "mars", name: "အင်္ဂါ", en: "Mars", combustOrb: 17 },
+      { id: "mercury", name: "ဗုဒ္ဓဟူး", en: "Mercury", combustOrb: 14 },
+      { id: "jupiter", name: "ကြာသပတေး", en: "Jupiter", combustOrb: 11 },
+      { id: "venus", name: "သောကြာ", en: "Venus", combustOrb: 10 },
+      { id: "saturn", name: "စနေ", en: "Saturn", combustOrb: 15 },
+      { id: "rahu", name: "ရာဟု", en: "Rahu", combustOrb: 0 },
+      { id: "ketu", name: "ကိတ်", en: "Ketu", combustOrb: 0 }
+    ];
+
+    const RASIS = [
+      "မိဿရာသီ", "ပြိဿရာသီ", "မေထုန်ရာသီ", "ကရကဋ်ရာသီ",
+      "သိဟ်ရာသီ", "ကန်ရာသီ", "တူရာသီ", "ဗြိစ္ဆာရာသီ",
+      "ဓနုရာသီ", "မကာရရာသီ", "ကုမ်ရာသီ", "မိန်ရာသီ"
+    ];
+
+    const NAKSHATRAS = [
+      "အဿဝဏီ", "ဘရဏီ", "ကြတ္တိကာ", "ရောဟိဏီ", "မိဂသီ", "အဒြ",
+      "ပုဏ္ဏဖုသျှု", "ဖုသျှု", "အသလိဿ", "မာဃ", "ပြုဗ္ဗဖလဂုနီ", "ဥတ္တရဖလဂုနီ",
+      "ဟဿတ", "စိတြ", "သွာတိ", "ဝိသာခါ", "အနုရာဓ", "ဇေဋ္ဌ",
+      "မူလ", "ပြုဗ္ဗာသာဠ်", "ဥတ္တရာသာဠ်", "သရဝဏ်", "ဓနိဋ္ဌ", "သတ္တဘိသျှ",
+      "ပြုဗ္ဗဘဒြပိုဒ်", "ဥတ္တရာဘဒြပိုဒ်", "ရေဝတီ"
+    ];
+
+    const YATRA_DATA = {
+      sun: {
+        retroNote: "တနင်္ဂနွေဂြိုဟ်သည် ဝတြ မသွားပါ။",
+        combustNote: "တနင်္ဂနွေသည် အတ္တပြုသော ဂြိုဟ်ဖြစ်သည်။",
+        retroYatra: "မိမိ၏ ကျန်းမာရေး၊ ခေါင်းဆောင်မှုနှင့် ကိုယ်ပိုင်စည်းကမ်းကို ဂရုစိုက်ပါ။",
+        combustYatra: "စိတ်တိုလွယ်ခြင်းနှင့် မာနတက်ခြင်းကို ထိန်းချုပ်ပြီး နံနက်နေရောင်ခြည် ခံယူပါ။"
+      },
+      moon: {
+        retroNote: "တနင်္လာဂြိုဟ်သည် ဝတြ မသွားပါ။",
+        combustNote: "တနင်္လာသည် တနင်္ဂနွေနှင့် ၁၂ ဒီဂရီအတွင်း နီးကပ်လျှင် အတ္တမိတတ်သည်။",
+        retroYatra: "စိတ်တည်ငြိမ်စေရန် တရားထိုင်ခြင်း သို့မဟုတ် အသက်ရှူလေ့ကျင့်ခန်း ပြုလုပ်ပါ။",
+        combustYatra: "တနင်္လာနေ့တွင် မိခင် သို့မဟုတ် အကြီးအကဲများအား ရေသန့် သို့မဟုတ် နို့ဆွမ်း ကပ်လှူပါ။"
+      },
+      mars: {
+        retroNote: "အင်္ဂါဝတြသွားချိန်တွင် အလျင်စလို ဆုံးဖြတ်ချက်နှင့် အငြင်းပွားမှုများကို ဆင်ခြင်ပါ။",
+        combustNote: "အင်္ဂါအတ္တမိချိန်တွင် ဒေါသ၊ ထိခိုက်ရှနာမှုနှင့် စက်ပစ္စည်းအမှားအယွင်း သတိပြုပါ။",
+        retroYatra: "အင်္ဂါနေ့တွင် ဘုရားကျောင်းကန် သန့်ရှင်းရေးကုသိုလ်ပြုခြင်း သို့မဟုတ် စိတ်ရှည်သည်းခံမှု အဓိဋ္ဌာန်ပြုပါ။",
+        combustYatra: "နီညိုရောင်/အနီရောင်အဆင်းရှိ ပန်း၊ ဆီမီး ကပ်လှူပြီး စကားပြောဆိုရာတွင် အေးဆေးစွာ ပြောပါ။"
+      },
+      mercury: {
+        retroNote: "ဗုဒ္ဓဟူးဝတြသွားချိန်တွင် စာချုပ်၊ ခရီးသွားလာမှု၊ မက်ဆေ့ချ်နှင့် အီလက်ထရွန်းနစ်ဖိုင်များ ပြန်စစ်ပါ။",
+        combustNote: "ဗုဒ္ဓဟူးအတ္တမိချိန်တွင် စာရင်းဇယား၊ စကားမှားခြင်းနှင့် ဆက်သွယ်ရေးနှောင့်နှေးမှု သတိပြုပါ။",
+        retroYatra: "ဗုဒ္ဓဟူးနေ့တွင် စာအုပ်၊ စာရေးကိရိယာ သို့မဟုတ် ပညာရေးအတွက် လှူဒါန်းကုသိုလ်ပြုပါ။",
+        combustYatra: "စိမ်းလန်းသော အရွက်/သစ်ပင်များကို ရေလောင်းပေးခြင်းနှင့် မိမိစကားကို သေချာစွာ စိစစ်ပြောဆိုပါ။"
+      },
+      jupiter: {
+        retroNote: "ကြာသပတေးဝတြသွားချိန်တွင် ပညာရေး၊ ဥပဒေနှင့် ဘဏ္ဍာရေးအစီအစဉ်များကို အတွင်းကျကျ ပြန်လည်သုံးသပ်ပါ။",
+        combustNote: "ကြာသပတေးအတ္တမိချိန်တွင် ဆရာသမား၊ ဉာဏ်ပညာနှင့် အကြံဉာဏ်ကောင်းရရှိမှု အားနည်းတတ်သည်။",
+        retroYatra: "ကြာသပတေးနေ့တွင် ဆရာသမားများကို ကန်တော့ခြင်း၊ ဘာသာရေးစာအုပ်လှူခြင်း ပြုလုပ်ပါ။",
+        combustYatra: "ဝါဝင်းသော ပန်း/ဆွမ်း/ဆီမီး ကပ်လှူပြီး သီလဆောက်တည်ကာ ကုသိုလ်ကောင်းမှု ပြုပါ။"
+      },
+      venus: {
+        retroNote: "သောကြာဝတြသွားချိန်တွင် ငွေကြေးသုံးစွဲမှု၊ ဆက်ဆံရေးနှင့် အနုပညာဖန်တီးမှုများကို ဖြည်းဖြည်းချင်း ပြန်စဉ်းစားပါ။",
+        combustNote: "သောကြာအတ္တမိချိန်တွင် အချစ်ရေး၊ မိတ်ဖက်ဆက်ဆံရေးနှင့် အလှအပ/သက်သောင့်သက်သာမှု ယုတ်လျော့တတ်သည်။",
+        retroYatra: "သောကြာနေ့တွင် ကြည်လင်သန့်ရှင်းမှုကို ဦးစားပေးပြီး ညင်သာသော စကားဖြင့် ဆက်ဆံပါ။",
+        combustYatra: "သန့်ရှင်းသော ရေ၊ အမွှေးနံ့သာ သို့မဟုတ် ဖြူစင်သော ပန်းကပ်လှူပြီး ကျေးဇူးတရားကို အောက်မေ့ပါ။"
+      },
+      saturn: {
+        retroNote: "စနေဝတြသွားချိန်တွင် ယခင်တာဝန်များ၊ ကြွေးမြီ/ကတိဝတ်များကို ပြီးပြတ်အောင် ရှင်းလင်းပါ။",
+        combustNote: "စနေအတ္တမိချိန်တွင် အလုပ်တာဝန်ပိခြင်း၊ ပင်ပန်းနွမ်းနယ်ခြင်းနှင့် စိတ်ဖိစီးမှု များတတ်သည်။",
+        retroYatra: "စနေနေ့တွင် သက်ကြီးရွယ်အို သို့မဟုတ် အကူအညီလိုအပ်သူများကို ဖေးမကူညီပါ။",
+        combustYatra: "စနေထောင့်တွင် ရေသက်စေ့ သို့မဟုတ် ဆီမီးကပ်လှူပြီး အလုပ်ချိန်ကို စနစ်တကျ ခွဲဝေပါ။"
+      },
+      rahu: {
+        retroNote: "ရာဟုဂြိုဟ်သည် ပုံမှန်အားဖြင့် နောက်ပြန် (Retrograde) သွားလေ့ရှိသော ဂြိုဟ်ဖြစ်သည်။",
+        combustNote: "ရာဟုသည် အတ္တမိခြင်းထက် အခြားဂြိုဟ်များနှင့် ပူးယှဉ်မှုကို အဓိက ကြည့်ရှုပါ။",
+        retroYatra: "လောဘ၊ စိတ်လိုက်မာန်ပါ ဆုံးဖြတ်ချက်များကို ထိန်းချုပ်ပြီး သတိပဋ္ဌာန်ဖြင့် နေထိုင်ပါ။",
+        combustYatra: "မရေရာသော သတင်းနှင့် အာမခံချက်မရှိသော ငွေကြေးကိစ္စများကို ရှောင်ရှားပါ။"
+      },
+      ketu: {
+        retroNote: "ကိတ်ဂြိုဟ်သည်လည်း ပုံမှန်အားဖြင့် နောက်ပြန် (Retrograde) သွားလေ့ရှိသည်။",
+        combustNote: "ကိတ်သည် အတ္တမိခြင်းထက် စိတ်ပိုင်းဆိုင်ရာ ခွဲခြမ်းစိတ်ဖြာမှုနှင့် ဆက်စပ်သည်။",
+        retroYatra: "ဘာဝနာ၊ မေတ္တာပွားများခြင်းနှင့် လွှတ်ချတတ်ခြင်း (Non-attachment) ကို လေ့ကျင့်ပါ။",
+        combustYatra: "အသေးအဖွဲကိစ္စများကို စိတ်မပူပန်ဘဲ အဓိက ဦးတည်ချက်ကိုသာ ခိုင်မာစွာ ထိန်းသိမ်းပါ။"
+      }
+    };
+
+    const state = {
+      selectedPlanetId: "sun",
+      yatraFilter: "all",
+      playing: false,
+      playTimer: null
+    };
+
+    function mod360(deg) {
+      return ((deg % 360) + 360) % 360;
+    }
+
+    function dateToJD(dateObj) {
+      return dateObj.getTime() / 86400000 + 2440587.5;
+    }
+
+    function jdToDate(jd) {
+      return new Date((jd - 2440587.5) * 86400000);
+    }
+
+    // Approximate Lahiri Ayanamsa for any year
+    function getLahiriAyanamsa(jd) {
+      const t = (jd - 2451545.0) / 36525.0;
+      return 23.85 + 1.396971 * t + 0.000308 * t * t;
+    }
+
+    function getTropicalLongitudes(jd) {
+      const d = jd - 2451545.0;
+      const sunM = mod360(357.5291 + 0.98560028 * d);
+      const sunRad = (sunM * Math.PI) / 180;
+      const sunEqCenter = 1.9148 * Math.sin(sunRad) + 0.0200 * Math.sin(2 * sunRad);
+      const sunTrop = mod360(280.4665 + 0.98564736 * d + sunEqCenter);
+
+      const moonL = mod360(218.3165 + 13.17639648 * d);
+      const moonM = mod360(134.9634 + 13.06499295 * d);
+      const moonRad = (moonM * Math.PI) / 180;
+      const moonTrop = mod360(moonL + 6.2887 * Math.sin(moonRad) + 1.2740 * Math.sin(2 * ((moonL - sunTrop) * Math.PI) / 180 - moonRad));
+
+      const marsM = mod360(19.3730 + 0.52402068 * d);
+      const marsRad = (marsM * Math.PI) / 180;
+      const marsTrop = mod360(355.4330 + 0.52407116 * d + 10.691 * Math.sin(marsRad) + 0.623 * Math.sin(2 * marsRad));
+
+      const mercM = mod360(174.7948 + 4.09233445 * d);
+      const mercRad = (mercM * Math.PI) / 180;
+      const mercTrop = mod360(252.2509 + 4.09238556 * d + 23.44 * Math.sin(mercRad) * Math.cos(((sunTrop - 252.25) * Math.PI) / 180));
+
+      const jupM = mod360(20.0202 + 0.08308529 * d);
+      const jupRad = (jupM * Math.PI) / 180;
+      const jupTrop = mod360(34.3515 + 0.08312942 * d + 5.555 * Math.sin(jupRad) + 0.168 * Math.sin(2 * jupRad));
+
+      const venM = mod360(50.4161 + 1.60213034 * d);
+      const venRad = (venM * Math.PI) / 180;
+      const venTrop = mod360(181.9798 + 1.60216870 * d + 0.7758 * Math.sin(venRad));
+
+      const satM = mod360(317.0207 + 0.03344414 * d);
+      const satRad = (satM * Math.PI) / 180;
+      const satTrop = mod360(50.0774 + 0.03349795 * d + 6.406 * Math.sin(satRad) + 0.319 * Math.sin(2 * satRad));
+
+      // Mean Rahu (ascending node moves retrograde)
+      const rahuTrop = mod360(125.0445 - 0.05295377 * d);
+      const ketuTrop = mod360(rahuTrop + 180);
+
+      return {
+        sun: sunTrop,
+        moon: moonTrop,
+        mars: marsTrop,
+        mercury: mercTrop,
+        jupiter: jupTrop,
+        venus: venTrop,
+        saturn: satTrop,
+        rahu: rahuTrop,
+        ketu: ketuTrop
+      };
+    }
+
+    function getSiderealLongitudes(jd) {
+      const ayan = getLahiriAyanamsa(jd);
+      const trop = getTropicalLongitudes(jd);
+      const out = {};
+      for (const p of PLANETS) {
+        out[p.id] = mod360(trop[p.id] - ayan);
+      }
+      return out;
+    }
+
+    function isRetrogradeAtJD(planetId, jd) {
+      if (planetId === "sun" || planetId === "moon") return false;
+      if (planetId === "rahu" || planetId === "ketu") return true;
+      const dt = 0.25;
+      const l1 = getSiderealLongitudes(jd - dt)[planetId];
+      const l2 = getSiderealLongitudes(jd + dt)[planetId];
+      let diff = l2 - l1;
+      if (diff > 180) diff -= 360;
+      if (diff < -180) diff += 360;
+      return diff < 0;
+    }
+
+    function isCombustAtJD(planet, siderealMap) {
+      if (!planet.combustOrb) return false;
+      const sunLon = siderealMap.sun;
+      const pLon = siderealMap[planet.id];
+      let diff = Math.abs(pLon - sunLon);
+      if (diff > 180) diff = 360 - diff;
+      return diff <= planet.combustOrb;
+    }
+
+    function getRasiIndex(lon) {
+      return Math.floor(mod360(lon) / 30);
+    }
+
+    function getNakshatraInfo(lon) {
+      const span = 360 / 27;
+      const mLon = mod360(lon);
+      const idx = Math.floor(mLon / span);
+      const pada = Math.floor((mLon % span) / (span / 4)) + 1;
+      return { index: idx, name: NAKSHATRAS[idx], pada };
+    }
+
+    // Refine boundary crossing time between jdA and jdB where targetAngle is crossed
+    function refineBoundaryJD(planetId, jdA, jdB, targetAngle, isSidereal) {
+      let lo = jdA;
+      let hi = jdB;
+      const evalLon = (j) => {
+        const m = isSidereal ? getSiderealLongitudes(j) : getTropicalLongitudes(j);
+        let rel = mod360(m[planetId] - targetAngle);
+        if (rel > 180) rel -= 360;
+        return rel;
+      };
+      let fLo = evalLon(lo);
+      for (let i = 0; i < 36; i++) {
+        const mid = (lo + hi) / 2;
+        const fMid = evalLon(mid);
+        if ((fLo <= 0 && fMid >= 0) || (fLo >= 0 && fMid <= 0)) {
+          hi = mid;
+        } else {
+          lo = mid;
+          fLo = fMid;
+        }
+      }
+      return (lo + hi) / 2;
+    }
+
+    function findSegmentBounds(planetId, jd, unitDeg, isSidereal) {
+      const lons = isSidereal ? getSiderealLongitudes(jd) : getTropicalLongitudes(jd);
+      const curLon = mod360(lons[planetId]);
+      const segIdx = Math.floor(curLon / unitDeg);
+      const startAngle = mod360(segIdx * unitDeg);
+      const endAngle = mod360((segIdx + 1) * unitDeg);
+
+      const stepDays = unitDeg <= 15 ? 0.5 : 1.0;
+      let prevJD = jd;
+      let entryJD = null;
+      let exitJD = null;
+
+      for (let k = 1; k <= 80; k++) {
+        const testJD = jd - k * stepDays;
+        const tLon = mod360((isSidereal ? getSiderealLongitudes(testJD) : getTropicalLongitudes(testJD))[planetId]);
+        if (Math.floor(tLon / unitDeg) !== segIdx) {
+          entryJD = refineBoundaryJD(planetId, testJD, prevJD, startAngle, isSidereal);
+          break;
+        }
+        prevJD = testJD;
+      }
+
+      prevJD = jd;
+      for (let k = 1; k <= 80; k++) {
+        const testJD = jd + k * stepDays;
+        const tLon = mod360((isSidereal ? getSiderealLongitudes(testJD) : getTropicalLongitudes(testJD))[planetId]);
+        if (Math.floor(tLon / unitDeg) !== segIdx) {
+          exitJD = refineBoundaryJD(planetId, prevJD, testJD, endAngle, isSidereal);
+          break;
+        }
+        prevJD = testJD;
+      }
+
+      return { segIdx, entryJD, exitJD };
+    }
+
+    function getCurrentOffsetHours() {
+      const sel = document.getElementById("tzSelect").value;
+      if (sel === "custom") {
+        const v = parseFloat(document.getElementById("customTzInput").value);
+        return Number.isFinite(v) ? v : 6.5;
+      }
+      return parseFloat(sel);
+    }
+
+    function formatInTimezone(jd, offsetHours) {
+      if (!jd || !Number.isFinite(jd)) return "—";
+      const shifted = new Date((jd + offsetHours / 24 - 2440587.5) * 86400000);
+      const yyyy = shifted.getUTCFullYear();
+      const mm = String(shifted.getUTCMonth() + 1).padStart(2, "0");
+      const dd = String(shifted.getUTCDate()).padStart(2, "0");
+      const hh = String(shifted.getUTCHours()).padStart(2, "0");
+      const mi = String(shifted.getUTCMinutes()).padStart(2, "0");
+      const ss = String(shifted.getUTCSeconds()).padStart(2, "0");
+      return `${yyyy}-${mm}-${dd} ${hh}:${mi}:${ss}`;
+    }
+
+    function getSelectedJD() {
+      const dateStr = document.getElementById("dateInput").value;
+      const timeStr = document.getElementById("timeInput").value || "00:00:00";
+      const offsetHours = getCurrentOffsetHours();
+      if (!dateStr) return dateToJD(new Date());
+      const [y, m, d] = dateStr.split("-").map(Number);
+      const parts = timeStr.split(":").map(Number);
+      const hh = parts[0] || 0;
+      const mm = parts[1] || 0;
+      const ss = parts[2] || 0;
+      const utcMillis = Date.UTC(y, (m || 1) - 1, d || 1, hh, mm, ss) - offsetHours * 3600000;
+      return utcMillis / 86400000 + 2440587.5;
+    }
+
+    function setControlsFromJD(jd) {
+      const offsetHours = getCurrentOffsetHours();
+      const shifted = new Date((jd + offsetHours / 24 - 2440587.5) * 86400000);
+      const yyyy = shifted.getUTCFullYear();
+      const mm = String(shifted.getUTCMonth() + 1).padStart(2, "0");
+      const dd = String(shifted.getUTCDate()).padStart(2, "0");
+      const hh = String(shifted.getUTCHours()).padStart(2, "0");
+      const mi = String(shifted.getUTCMinutes()).padStart(2, "0");
+      const ss = String(shifted.getUTCSeconds()).padStart(2, "0");
+
+      document.getElementById("yearInput").value = yyyy;
+      document.getElementById("dateInput").value = `${yyyy}-${mm}-${dd}`;
+      document.getElementById("timeInput").value = `${hh}:${mi}:${ss}`;
+
+      const mins = hh * 60 + mi;
+      document.getElementById("dayMinutesSlider").value = mins;
+      document.getElementById("sliderTimeReadout").textContent = `${hh}:${mi}:${ss}`;
+    }
+
+    function renderAll() {
+      const jd = getSelectedJD();
+      const offsetHours = getCurrentOffsetHours();
+      const sidereal = getSiderealLongitudes(jd);
+      const focusId = document.getElementById("planetFocusSelect").value || state.selectedPlanetId;
+      state.selectedPlanetId = focusId;
+
+      const signOffset = offsetHours >= 0 ? `+${offsetHours}` : `${offsetHours}`;
+      document.getElementById("worldClockSummary").textContent =
+        `ရွေးချယ်ထားသော World Clock အချိန် (UTC${signOffset}): ${formatInTimezone(jd, offsetHours)}`;
+
+      const tbody = document.getElementById("planetsTableBody");
+      tbody.innerHTML = "";
+
+      const activeRetro = [];
+      const activeCombust = [];
+
+      for (const p of PLANETS) {
+        const lon = sidereal[p.id];
+        const retro = isRetrogradeAtJD(p.id, jd);
+        const combust = isCombustAtJD(p, sidereal);
+        if (retro) activeRetro.push(p.name);
+        if (combust) activeCombust.push(p.name);
+
+        const rasiBounds = findSegmentBounds(p.id, jd, 30, true);
+        const nakBounds = findSegmentBounds(p.id, jd, 360 / 27, true);
+        const nakInfo = getNakshatraInfo(lon);
+
+        const tr = document.createElement("tr");
+        tr.className = "planet-row" + (p.id === focusId ? " selected" : "");
+        tr.innerHTML = `
+          <td><strong>${p.name}</strong> <span class="mono">(${p.en})</span></td>
+          <td>
+            ${retro ? '<span class="badge retro">ဝတြ (Retrograde)</span>' : ""}
+            ${combust ? '<span class="badge combust">အတ္တ (Combust)</span>' : ""}
+            ${!retro && !combust ? '<span class="badge">ပုံမှန်</span>' : ""}
+          </td>
+          <td><strong>${RASIS[rasiBounds.segIdx]}</strong></td>
+          <td class="mono">
+            ဝင်: ${formatInTimezone(rasiBounds.entryJD, offsetHours)}<br/>
+            ထွက်: ${formatInTimezone(rasiBounds.exitJD, offsetHours)}
+          </td>
+          <td><strong>${nakInfo.name}</strong> (ပါဒ် ${nakInfo.pada})</td>
+          <td class="mono">
+            ဝင်: ${formatInTimezone(nakBounds.entryJD, offsetHours)}<br/>
+            ထွက်: ${formatInTimezone(nakBounds.exitJD, offsetHours)}
+          </td>
+        `;
+        tr.addEventListener("click", () => {
+          document.getElementById("planetFocusSelect").value = p.id;
+          renderAll();
+        });
+        tbody.appendChild(tr);
+      }
+
+      const focusPlanet = PLANETS.find((x) => x.id === focusId) || PLANETS[0];
+      const focusLon = sidereal[focusPlanet.id];
+      const activeRasiIdx = getRasiIndex(focusLon);
+      const activeNak = getNakshatraInfo(focusLon);
+
+      document.getElementById("rasiLitTitle").textContent =
+        `၁၂ ရာသီ — ${focusPlanet.name} ရောက်ဆဲရာသီ (${RASIS[activeRasiIdx]}) မီးလင်းနေသည်`;
+      document.getElementById("nakLitTitle").textContent =
+        `၂၇ နက္ခတ် — ${focusPlanet.name} ရောက်ဆဲနက္ခတ် (${activeNak.name} • ပါဒ် ${activeNak.pada}) မီးလင်းနေသည်`;
+
+      const rasiGrid = document.getElementById("rasiGrid");
+      rasiGrid.innerHTML = "";
+      RASIS.forEach((rName, idx) => {
+        const div = document.createElement("div");
+        div.className = "slot-box" + (idx === activeRasiIdx ? " lit" : "");
+        div.innerHTML = `<div>${rName}</div><div class="slot-sub">${idx * 30}°–${(idx + 1) * 30}°</div>`;
+        rasiGrid.appendChild(div);
+      });
+
+      const nakGrid = document.getElementById("nakshatraGrid");
+      nakGrid.innerHTML = "";
+      NAKSHATRAS.forEach((nName, idx) => {
+        const isLit = idx === activeNak.index;
+        const div = document.createElement("div");
+        div.className = "slot-box" + (isLit ? " lit" : "");
+        div.innerHTML = `<div>${idx + 1}. ${nName}</div><div class="slot-sub">${isLit ? `ပါဒ် ${activeNak.pada} (မီးလင်းဆဲ)` : "နက္ခတ်"}</div>`;
+        nakGrid.appendChild(div);
+      });
+
+      const banner = document.getElementById("activeConditionBanner");
+      banner.innerHTML = `
+        <strong>လက်ရှိရွေးချယ်ထားသော အချိန်အခြေအနေ:</strong><br/>
+        • ဝတြ (Retrograde) ကျနေသော ဂြိုဟ်များ: <strong>${activeRetro.length ? activeRetro.join(", ") : "မရှိပါ"}</strong><br/>
+        • အတ္တ (Combust) ကျနေသော ဂြိုဟ်များ: <strong>${activeCombust.length ? activeCombust.join(", ") : "မရှိပါ"}</strong>
+      `;
+
+      renderYatraCards(sidereal, jd);
+    }
+
+    function renderYatraCards(sidereal, jd) {
+      const container = document.getElementById("yatraCards");
+      container.innerHTML = "";
+      for (const p of PLANETS) {
+        const retro = isRetrogradeAtJD(p.id, jd);
+        const combust = isCombustAtJD(p, sidereal);
+        if (state.yatraFilter === "retro" && !retro) continue;
+        if (state.yatraFilter === "combust" && !combust) continue;
+        if (state.yatraFilter === "active" && !retro && !combust) continue;
+
+        const info = YATRA_DATA[p.id];
+        const card = document.createElement("div");
+        card.className = "yatra-item";
+        card.innerHTML = `
+          <h3>${p.name} (${p.en})</h3>
+          <p><strong>ဝတြ သတိပြုရန်:</strong> ${info.retroNote}</p>
+          <p><strong>ဝတြ ယတြာ:</strong> ${info.retroYatra}</p>
+          <p><strong>အတ္တ သတိပြုရန်:</strong> ${info.combustNote}</p>
+          <p><strong>အတ္တ ယတြာ:</strong> ${info.combustYatra}</p>
+        `;
+        container.appendChild(card);
+      }
+    }
+
+    function runYearTransitionsSearch() {
+      const year = parseInt(document.getElementById("yearInput").value, 10) || 2026;
+      const planetId = document.getElementById("searchPlanetSelect").value;
+      const eventType = document.getElementById("searchEventType").value;
+      const offsetHours = getCurrentOffsetHours();
+      const tbody = document.getElementById("searchResultsBody");
+      tbody.innerHTML = "";
+
+      const startJD = dateToJD(new Date(Date.UTC(year, 0, 1, 0, 0, 0))) - offsetHours / 24;
+      const endJD = dateToJD(new Date(Date.UTC(year + 1, 0, 1, 0, 0, 0))) - offsetHours / 24;
+
+      const targetPlanets = planetId === "all" ? PLANETS : PLANETS.filter((p) => p.id === planetId);
+      const rows = [];
+
+      for (const p of targetPlanets) {
+        if (eventType === "all" || eventType === "rasi") {
+          let prevSeg = Math.floor(mod360(getSiderealLongitudes(startJD)[p.id]) / 30);
+          let curEntryJD = startJD;
+          const step = 1.0;
+          for (let j = startJD + step; j <= endJD; j += step) {
+            const lon = mod360(getSiderealLongitudes(j)[p.id]);
+            const seg = Math.floor(lon / 30);
+            if (seg !== prevSeg) {
+              const boundaryAngle = seg > prevSeg ? seg * 30 : ((prevSeg) * 30);
+              const crossJD = refineBoundaryJD(p.id, j - step, j, boundaryAngle, true);
+              rows.push({
+                planet: p.name,
+                type: "ရာသီပြောင်း",
+                label: `${RASIS[prevSeg]} → ${RASIS[seg]}`,
+                entryJD: curEntryJD,
+                exitJD: crossJD
+              });
+              prevSeg = seg;
+              curEntryJD = crossJD;
+            }
+          }
+        }
+
+        if (eventType === "all" || eventType === "nak") {
+          const span = 360 / 27;
+          let prevNak = Math.floor(mod360(getSiderealLongitudes(startJD)[p.id]) / span);
+          let curNakEntry = startJD;
+          const step = 0.5;
+          for (let j = startJD + step; j <= endJD; j += step) {
+            const lon = mod360(getSiderealLongitudes(j)[p.id]);
+            const nakIdx = Math.floor(lon / span);
+            if (nakIdx !== prevNak) {
+              const boundaryAngle = nakIdx > prevNak ? nakIdx * span : prevNak * span;
+              const crossJD = refineBoundaryJD(p.id, j - step, j, boundaryAngle, true);
+              rows.push({
+                planet: p.name,
+                type: "နက္ခတ်ပြောင်း",
+                label: `${NAKSHATRAS[prevNak]} → ${NAKSHATRAS[nakIdx]}`,
+                entryJD: curNakEntry,
+                exitJD: crossJD
+              });
+              prevNak = nakIdx;
+              curNakEntry = crossJD;
+            }
+          }
+        }
+      }
+
+      rows.slice(0, 120).forEach((r) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><strong>${r.planet}</strong></td>
+          <td>${r.type}</td>
+          <td>${r.label}</td>
+          <td class="mono">${formatInTimezone(r.entryJD, offsetHours)}</td>
+          <td class="mono">${formatInTimezone(r.exitJD, offsetHours)}</td>
+          <td><button type="button" class="jump-btn">သွားမည်</button></td>
+        `;
+        tr.querySelector(".jump-btn").addEventListener("click", () => {
+          setControlsFromJD(r.exitJD);
+          renderAll();
+        });
+        tbody.appendChild(tr);
+      });
+    }
+
+    function init() {
+      const focusSelect = document.getElementById("planetFocusSelect");
+      const searchSelect = document.getElementById("searchPlanetSelect");
+      searchSelect.innerHTML = '<option value="all">ဂြိုဟ်အားလုံး</option>';
+
+      for (const p of PLANETS) {
+        const opt1 = document.createElement("option");
+        opt1.value = p.id;
+        opt1.textContent = `${p.name} (${p.en})`;
+        focusSelect.appendChild(opt1);
+
+        const opt2 = document.createElement("option");
+        opt2.value = p.id;
+        opt2.textContent = `${p.name} (${p.en})`;
+        searchSelect.appendChild(opt2);
+      }
+
+      setControlsFromJD(dateToJD(new Date()));
+      renderAll();
+
+      document.getElementById("liveNowBtn").addEventListener("click", () => {
+        setControlsFromJD(dateToJD(new Date()));
+        renderAll();
+      });
+
+      document.getElementById("yearInput").addEventListener("change", () => {
+        const y = parseInt(document.getElementById("yearInput").value, 10) || 2026;
+        const curDate = document.getElementById("dateInput").value || "2026-01-01";
+        const [, mm, dd] = curDate.split("-");
+        const paddedYear = String(Math.abs(y)).padStart(4, "0");
+        document.getElementById("dateInput").value = `${y < 0 ? "-" : ""}${paddedYear}-${mm || "01"}-${dd || "01"}`;
+        renderAll();
+      });
+
+      ["dateInput", "timeInput", "planetFocusSelect", "customTzInput"].forEach((id) => {
+        document.getElementById(id).addEventListener("input", renderAll);
+        document.getElementById(id).addEventListener("change", renderAll);
+      });
+
+      document.getElementById("tzSelect").addEventListener("change", () => {
+        const isCustom = document.getElementById("tzSelect").value === "custom";
+        document.getElementById("customTzField").style.display = isCustom ? "flex" : "none";
+        renderAll();
+      });
+
+      document.getElementById("dayMinutesSlider").addEventListener("input", (e) => {
+        const totalMin = parseInt(e.target.value, 10) || 0;
+        const hh = String(Math.floor(totalMin / 60)).padStart(2, "0");
+        const mm = String(totalMin % 60).padStart(2, "0");
+        document.getElementById("timeInput").value = `${hh}:${mm}:00`;
+        document.getElementById("sliderTimeReadout").textContent = `${hh}:${mm}:00`;
+        renderAll();
+      });
+
+      document.getElementById("playToggleBtn").addEventListener("click", () => {
+        state.playing = !state.playing;
+        const btn = document.getElementById("playToggleBtn");
+        if (state.playing) {
+          btn.textContent = "⏸ Pause";
+          state.playTimer = setInterval(() => {
+            const speed = parseInt(document.getElementById("speedSelect").value, 10) || 10;
+            const curJD = getSelectedJD() + (speed * 60) / 86400;
+            setControlsFromJD(curJD);
+            renderAll();
+          }, 500);
+        } else {
+          btn.textContent = "▶ Play";
+          clearInterval(state.playTimer);
+        }
+      });
+
+      document.querySelectorAll(".yatra-filter-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".yatra-filter-btn").forEach((b) => b.classList.remove("primary"));
+          btn.classList.add("primary");
+          state.yatraFilter = btn.dataset.yatraFilter;
+          renderAll();
+        });
+      });
+
+      const noteEl = document.getElementById("personalYatraNote");
+      noteEl.value = localStorage.getItem("nakkhatta_yatra_note") || "";
+      noteEl.addEventListener("input", () => {
+        localStorage.setItem("nakkhatta_yatra_note", noteEl.value);
+      });
+
+      document.getElementById("runSearchBtn").addEventListener("click", runYearTransitionsSearch);
+      document.getElementById("printBtn").addEventListener("click", () => window.print());
+
+      document.getElementById("exportPngBtn").addEventListener("click", () => {
+        const svgData = `
+          <svg xmlns="http://www.w3.org/2000/svg" width="1000" height="320">
+            <rect width="100%" height="100%" fill="#ffffff"/>
+            <rect x="20" y="20" width="960" height="280" rx="16" fill="#f8fbff" stroke="#2563eb" stroke-width="2"/>
+            <text x="48" y="75" font-size="28" font-weight="bold" fill="#172554">Nakkhatta and Rasi Ephemeris Snapshot</text>
+            <text x="48" y="120" font-size="20" fill="#1e3a8a">${document.getElementById("worldClockSummary").textContent}</text>
+            <text x="48" y="160" font-size="18" fill="#1e3a8a">${document.getElementById("rasiLitTitle").textContent}</text>
+            <text x="48" y="195" font-size="18" fill="#1e3a8a">${document.getElementById("nakLitTitle").textContent}</text>
+          </svg>`;
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement("canvas");
+          canvas.width = 1000;
+          canvas.height = 320;
+          canvas.getContext("2d").drawImage(img, 0, 0);
+          const a = document.createElement("a");
+          a.download = "nakkhatta_ephemeris.png";
+          a.href = canvas.toDataURL("image/png");
+          a.click();
+        };
+        img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgData);
+      });
+    }
+
+    init();
+  </script>
+</body>
+</html>
